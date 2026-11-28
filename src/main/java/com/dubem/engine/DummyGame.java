@@ -9,7 +9,7 @@ final class DummyGame implements IGameLogic {
     private float color;
 
     @Override
-    public void init() {
+    public void init() throws Exception {
         renderer.init();
     }
 
@@ -37,10 +37,11 @@ final class DummyGame implements IGameLogic {
     @Override
     public void render(Window window) {
         window.setClearColor(color, color, color, 0.0f);
-        renderer.clear(window);
+        renderer.render(window);
     }
 
     @Override
     public void cleanup() {
+        renderer.cleanup();
     }
 }
