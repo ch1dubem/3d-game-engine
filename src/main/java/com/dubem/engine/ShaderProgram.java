@@ -1,9 +1,17 @@
 package com.dubem.engine;
 
+import java.nio.FloatBuffer;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.joml.Matrix4f;
+import org.lwjgl.system.MemoryStack;
+
 import static org.lwjgl.opengl.GL20.*;
 
 final class ShaderProgram {
     private final int programId;
+    private final Map<String, Integer> uniforms = new HashMap<>();
     private int vertexShaderId;
     private int fragmentShaderId;
 
@@ -49,6 +57,26 @@ final class ShaderProgram {
         glValidateProgram(programId);
         if (glGetProgrami(programId, GL_VALIDATE_STATUS) == 0) {
             System.err.println("Shader validation warning: " + glGetProgramInfoLog(programId, 1024));
+        }
+    }
+
+    void createUniform(String name) {
+        int location = glGetUniformLocation(programId, name);
+        if (location < 0) {
+            throw new IllegalArgumentException("Could not find shader uniform: " + name);
+        }
+        uniforms.put(name, location);
+    }
+
+    void setUniform(String name, Matrix4f value) {
+        Integer location = uniforms.get(name);
+        if (location == null) {
+            throw new IllegalStateException("Uniform was not created: " + name);
+        }
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            FloatBuffer buffer = stack.mallocFloat(16);
+            value.get(buffer);
+            glUniformMatrix4fv(location, false, buffer);
         }
     }
 
