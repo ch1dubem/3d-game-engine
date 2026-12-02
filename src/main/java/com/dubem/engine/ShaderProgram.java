@@ -80,6 +80,14 @@ final class ShaderProgram {
         }
     }
 
+    void setUniform(String name, int value) {
+        Integer location = uniforms.get(name);
+        if (location == null) {
+            throw new IllegalStateException("Uniform was not created: " + name);
+        }
+        glUniform1i(location, value);
+    }
+
     void bind() {
         glUseProgram(programId);
     }

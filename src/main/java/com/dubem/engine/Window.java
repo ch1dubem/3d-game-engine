@@ -70,6 +70,7 @@ final class Window {
         glfwSwapInterval(vSync ? 1 : 0);
         glfwShowWindow(handle);
         GL.createCapabilities();
+        glEnable(GL_DEPTH_TEST);
     }
 
     void update() {

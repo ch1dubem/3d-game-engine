@@ -11,15 +11,17 @@ public final class ShaderResourceTest {
         String fragment = Utils.loadResource("/fragment.frag");
         contains(vertex, "#version 330");
         contains(vertex, "layout (location = 0) in vec3 position");
-        contains(vertex, "layout (location = 1) in vec3 inColour");
-        contains(vertex, "out vec3 exColour");
+        contains(vertex, "layout (location = 1) in vec2 texCoord");
+        contains(vertex, "out vec2 outTexCoord");
         contains(vertex, "uniform mat4 projectionMatrix");
         contains(vertex, "uniform mat4 worldMatrix");
         contains(vertex, "gl_Position = projectionMatrix * worldMatrix * vec4(position, 1.0)");
+        contains(vertex, "outTexCoord = texCoord");
         contains(fragment, "#version 330");
-        contains(fragment, "in vec3 exColour");
+        contains(fragment, "in vec2 outTexCoord");
+        contains(fragment, "uniform sampler2D textureSampler");
         contains(fragment, "out vec4 fragColor");
-        contains(fragment, "fragColor = vec4(exColour, 1.0)");
+        contains(fragment, "fragColor = texture(textureSampler, outTexCoord)");
         System.out.println("Shader resource checks passed: " + checks);
     }
 

@@ -12,6 +12,7 @@ final class Renderer {
     private final Transformation transformation = new Transformation();
     private ShaderProgram shaderProgram;
     private Mesh mesh;
+    private Texture texture;
     private GameItem gameItem;
 
     void init() throws Exception {
@@ -21,8 +22,11 @@ final class Renderer {
         shaderProgram.link();
         shaderProgram.createUniform("projectionMatrix");
         shaderProgram.createUniform("worldMatrix");
+        shaderProgram.createUniform("textureSampler");
 
-        mesh = new Mesh(QuadMeshData.positions(), QuadMeshData.colors(), QuadMeshData.indices());
+        texture = Texture.load("/checkerboard.png");
+        mesh = new Mesh(CubeMeshData.positions(), CubeMeshData.textureCoordinates(),
+                CubeMeshData.indices(), texture);
         gameItem = new GameItem(mesh);
         gameItem.setPosition(0.0f, 0.0f, -2.5f);
         gameItem.setScale(0.75f);
@@ -43,6 +47,7 @@ final class Renderer {
         }
 
         shaderProgram.bind();
+        shaderProgram.setUniform("textureSampler", 0);
         Matrix4f projection = transformation.getProjectionMatrix(
                 FOV, window.getWidth(), window.getHeight(), Z_NEAR, Z_FAR);
         shaderProgram.setUniform("projectionMatrix", projection);
@@ -57,6 +62,9 @@ final class Renderer {
     void cleanup() {
         if (mesh != null) {
             mesh.cleanup();
+        }
+        if (texture != null) {
+            texture.cleanup();
         }
         if (shaderProgram != null) {
             shaderProgram.cleanup();
